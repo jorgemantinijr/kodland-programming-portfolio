@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Game</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      font-family: Arial, sans-serif; background: #eef2ff; color: #20243a;
+    }
+    .game {
+      width: min(92%, 560px); background: white; padding: 28px;
+      border-radius: 18px; box-shadow: 0 12px 35px #20243a20;
+    }
+    h1 { margin-top: 0; color: #5145cd; }
+    #question { font-size: 1.2rem; font-weight: bold; min-height: 58px; }
+    #answers { display: grid; gap: 10px; margin: 20px 0; }
+    button {
+      border: 0; border-radius: 10px; padding: 13px 16px;
+      font-size: 1rem; cursor: pointer;
+    }
+    .answer { background: #eef0ff; text-align: left; }
+    .answer:hover { background: #dfe3ff; }
+    #start, #restart { background: #5145cd; color: white; }
+    #feedback { min-height: 26px; font-weight: bold; }
+    #score { color: #5145cd; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <h1>Quiz Game</h1>
+    <p>Responda às perguntas e marque pontos!</p>
+    <p id="score">Pontuação: 0</p>
+    <p id="question">Clique em começar para jogar.</p>
+    <div id="answers"></div>
+    <p id="feedback" aria-live="polite"></p>
+    <button id="start">Começar</button>
+    <button id="restart" hidden>Jogar novamente</button>
+  </main>
+
+  <script>
+    // Cada objeto representa uma pergunta e suas alternativas.
+    const questions = [
+      {
+        text: "Qual linguagem é usada para dar interatividade a páginas web?",
+        answers: ["HTML", "CSS", "JavaScript", "SQL"],
+        correct: 2
+      },
+      {
+        text: "Qual estrutura usamos para tomar decisões no código?",
+        answers: ["if / else", "print", "import", "class"],
+        correct: 0
+      },
+      {
+        text: "Qual comando pode repetir uma ação várias vezes?",
+        answers: ["const", "for", "return", "alert"],
+        correct: 1
+      }
+    ];
+
+    // O estado guarda em que pergunta estamos e quantos pontos temos.
+    let currentQuestion = 0;
+    let score = 0;
+    let pointsPerCorrect = 10;
+
+    const questionElement = document.querySelector("#question");
+    const answersElement = document.querySelector("#answers");
+    const scoreElement = document.querySelector("#score");
+    const feedbackElement = document.querySelector("#feedback");
+    const startButton = document.querySelector("#start");
+    const restartButton = document.querySelector("#restart");
+
+    function showQuestion() {
+      const question = questions[currentQuestion];
+      questionElement.textContent = question.text;
+      answersElement.innerHTML = "";
+      feedbackElement.textContent = "";
+
+      // Cria um botão para cada alternativa.
+      question.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.textContent = answer;
+        button.className = "answer";
+        button.addEventListener("click", () => checkAnswer(index));
+        answersElement.appendChild(button);
+      });
+    }
+
+    function checkAnswer(selectedIndex) {
+      const correctIndex = questions[currentQuestion].correct;
+
+      if (selectedIndex === correctIndex) {
+        score += pointsPerCorrect; // Altere para 20 para dobrar os pontos por acerto.
+        feedbackElement.textContent = "Muito bem! Resposta correta!";
+      } else {
+        feedbackElement.textContent = "Quase! Vamos para a próxima.";
+      }
+
+      scoreElement.textContent = `Pontuação: ${score}`;
+      currentQuestion++;
+
+      // Pequena pausa para o jogador ler o resultado.
+      setTimeout(() => {
+        if (currentQuestion < questions.length) {
+          showQuestion();
+        } else {
+          finishGame();
+        }
+      }, 700);
+    }
+
+    function finishGame() {
+      questionElement.textContent = "Fim de jogo! Você completou o quiz.";
+      answersElement.innerHTML = "";
+      feedbackElement.textContent = `Sua pontuação final foi ${score} de ${questions.length * pointsPerCorrect} pontos.`;
+      restartButton.hidden = false;
+    }
+
+    function startGame() {
+      currentQuestion = 0;
+      score = 0;
+      scoreElement.textContent = "Pontuação: 0";
+      startButton.hidden = true;
+      restartButton.hidden = true;
+      showQuestion();
+    }
+
+    startButton.addEventListener("click", startGame);
+    restartButton.addEventListener("click", startGame);
+  </script>
+</body>
+</html>
